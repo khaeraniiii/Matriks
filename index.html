@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Berburu Harta Karun Matriks</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,sans-serif;color:#fff;background:radial-gradient(circle at 20% 10%,#1d4e89,#0a1f44 55%,#050d22);display:flex;justify-content:center;align-items:center;padding:0;overflow:hidden;height:100vh}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(1.5px 1.5px at 20px 30px,#fff8,transparent),radial-gradient(1.5px 1.5px at 110px 80px,#fff6,transparent),radial-gradient(1px 1px at 60px 120px,#fff7,transparent);background-size:140px 150px;pointer-events:none}
+#app{width:960px;height:540px;flex:none;position:relative;display:flex;flex-direction:column;padding:10px 20px;transform-origin:center center}
+h1{text-align:center;margin:4px 0 8px;font-size:1.6rem;text-shadow:0 3px 0 #0006}
+h1 span{color:#ffd166}
+.hud{display:flex;gap:8px;margin-bottom:8px}
+.hud div{flex:1;background:#ffffff1c;border:1px solid #ffffff33;border-radius:12px;padding:7px;text-align:center;font-weight:700}
+#map{width:100%;height:auto;display:block;margin-bottom:8px}
+#ship{transition:transform 1s cubic-bezier(.5,0,.3,1);font-size:30px}
+.pulse{animation:pl 1.2s infinite}
+@keyframes pl{50%{transform:scale(1.15)}}
+.card{background:#f6e7c1;color:#3b2a16;border-radius:16px;padding:18px;border:3px solid #b98a43;box-shadow:0 10px 28px #0008,inset 0 0 40px #c9a05b55;animation:up .5s}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+h2,h3{margin:0 0 6px;font-family:Georgia,serif}
+.cap{display:flex;gap:10px;align-items:flex-start;background:#3b2a1618;border-radius:12px;padding:10px;margin:8px 0;font-family:Georgia,serif;font-style:italic}
+.cap b{font-size:2rem;font-style:normal}
+.mats{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center;margin:14px 0;font-size:1.15rem}
+.m{display:inline-grid;grid-template-columns:repeat(2,auto);gap:4px 16px;padding:6px 12px;border-left:3px solid #3b2a16;border-right:3px solid #3b2a16;border-radius:8px;font-weight:700;font-family:ui-monospace,monospace}
+.q{text-align:center;font-weight:800;font-size:1.15rem}
+.grid{display:inline-grid;grid-template-columns:repeat(2,70px);gap:6px;padding:8px 10px;border-left:4px solid #0f766e;border-right:4px solid #0f766e;border-radius:8px}
+input{width:100%;padding:9px 4px;font-size:1.15rem;text-align:center;border:2px solid #b98a43;border-radius:9px;background:#fffbea;font-weight:700}
+input:focus{outline:3px solid #ffd166}
+input.one{width:120px}
+.row{text-align:center;margin:12px 0}
+button{background:#ffb703;color:#3b2a16;border:0;border-bottom:4px solid #b57d00;border-radius:12px;padding:10px 18px;font-weight:800;font-size:1rem;cursor:pointer;margin:4px}
+button:active{transform:translateY(2px);border-bottom-width:2px}
+button.alt{background:#2a9d8f;color:#fff;border-color:#1b6e64}
+button.sel{outline:4px solid #0f766e}
+.menu button{display:block;width:100%;margin:9px 0;font-size:1.1rem;padding:13px}
+#msg{text-align:center;font-weight:800;min-height:1.4em}
+.hint{background:#d9f0ee;border-left:5px solid #2a9d8f;border-radius:8px;padding:8px 12px;margin-top:8px;animation:up .4s}
+.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.big{font-size:4.5rem;text-align:center}
+.float{animation:fl 3s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-10px)}}
+.pop{animation:pp .8s}
+@keyframes pp{0%{transform:scale(.2) rotate(-20deg)}70%{transform:scale(1.25)}}
+.cert{border:5px double #b98a43;border-radius:14px;padding:16px;text-align:center;background:#fffdf3;margin-top:10px}
+.cf{position:fixed;top:-30px;font-size:24px;animation:fall 2.6s linear forwards;pointer-events:none;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.wave{position:fixed;left:0;right:0;bottom:0;height:60px;background:linear-gradient(#1d70b8aa,#0a3d7a);opacity:.5;pointer-events:none;animation:wv 5s ease-in-out infinite alternate}
+@keyframes wv{to{transform:translateY(8px)}}
+h1{margin:0 0 6px;font-size:1.3rem}
+h1.hero{font-size:2.5rem;margin:14px 0 2px;letter-spacing:1px}
+h1.hero span{background:linear-gradient(#ffe29a,#ff9f1c);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+#sub{display:none;text-align:center;color:#ffd166;font-weight:700;letter-spacing:2px;margin-bottom:10px}
+h1.hero+#sub{display:block}
+#play{align-items:center;gap:12px;margin-bottom:6px}
+.hud{width:310px;margin:0;flex:none}
+#map{width:auto;flex:1;min-width:0;height:72px;margin:0}
+#main{flex:1;min-height:0;overflow:auto;padding:12px 20px}
+.mats{margin:6px 0}.cap{margin:4px 0}.row{margin:6px 0}.big{font-size:3.2rem}
+body{background:linear-gradient(#4fc3f7 0%,#b9e8f7 36%,#2ec4d6 36.1%,#168fb8 62%,#f4d9a0 62.1%,#e6bf78 100%)}
+body:before{background:radial-gradient(circle at 90% 9%,#fff7b0 0,#ffe066 45px,#ffe06655 110px,transparent 170px)!important;background-size:auto!important}
+#app{z-index:1}
+h1{color:#fff;text-shadow:0 3px 0 #0b3d5c,0 0 14px #0b3d5c}
+h1.hero span{filter:drop-shadow(0 3px 0 #7a4a00)}
+#sub{color:#fff;background:#0b3d5ccc;width:max-content;max-width:100%;margin:0 auto 10px;padding:4px 18px;border-radius:20px;font-size:.85rem}
+.hud div{background:linear-gradient(#b57c42,#7a4a22);border:2px solid #4a2c12;color:#fff4d6;text-shadow:0 1px 0 #0006}
+#map{background:#0b4f6c99;border:2px solid #ffffff66;border-radius:14px}
+#main{border:4px solid #7a4a22;box-shadow:0 8px 22px #0006,inset 0 0 40px #c9a05b66}
+.wave{bottom:38%;height:16px;background:linear-gradient(#ffffff00,#fff);opacity:.85;animation:wv 3s ease-in-out infinite alternate}
+.deco{position:fixed;pointer-events:none;z-index:0;line-height:1}
+.crab{bottom:4%;font-size:34px;animation:cr 16s ease-in-out infinite alternate}
+@keyframes cr{from{left:4%}to{left:88%}}
+.cloud{top:3%;font-size:64px;opacity:.92;animation:cd 70s linear infinite}
+@keyframes cd{from{left:-12%}to{left:108%}}
+.far{top:30%;right:14%;font-size:34px;animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(4deg)}}
+#main.splash{background:none;border:none;box-shadow:none;padding:0 4px;overflow:hidden;animation:none}
+.sp{display:grid;grid-template-columns:1fr 1.05fr;gap:22px;align-items:center;height:100%}
+.sign{background:linear-gradient(#b57c42,#7a4a22);border:3px solid #4a2c12;border-radius:12px;color:#fff4d6;padding:10px 14px;font-weight:600;text-align:center;margin-bottom:12px;box-shadow:0 4px 0 #4a2c12}
+.sp button{margin:0}
+.bigbtn{width:100%;font-size:1.5rem;padding:16px;letter-spacing:1px;margin-bottom:10px!important;animation:bt 1.6s ease-in-out infinite;background:linear-gradient(#ffd166,#ffb703)}
+@keyframes bt{50%{transform:scale(1.04)}}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g2 button{width:100%}
+.tg{display:flex;gap:8px;margin-top:8px;justify-content:center}
+.scene{width:100%;height:auto;border-radius:18px;border:4px solid #7a4a22;box-shadow:0 8px 22px #0006}
+.scene .fl{animation:bob 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.tw{animation:tw 1.4s infinite}@keyframes tw{50%{opacity:.2}}
+h1.hero,h1.hero+#sub{display:none}
+.logo{text-align:center;margin-bottom:12px;animation:lg 4s ease-in-out infinite}
+@keyframes lg{50%{transform:translateY(-4px)}}
+.rib{display:inline-block;background:#c0392b;color:#fff;font-weight:800;font-size:.7rem;letter-spacing:2px;padding:5px 20px;box-shadow:0 3px 0 #7b241c;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.l1{font-family:Georgia,serif;font-weight:900;font-size:1.6rem;color:#fff;letter-spacing:2px;text-shadow:0 3px 0 #0b3d5c,0 0 12px #0b3d5c;margin-top:6px}
+.l2{font-family:Georgia,serif;font-weight:900;font-size:3.5rem;line-height:1.05;letter-spacing:3px;background:linear-gradient(#fff3b0,#ffc107 55%,#e08a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #7a4a00) drop-shadow(0 0 10px #fff9)}
+.l2 i{font-style:normal;font-weight:300;-webkit-text-fill-color:#ffd166;font-size:4rem;vertical-align:-3px;margin:0 4px}
+.l3{color:#0b3d5c;font-weight:700;background:#ffffffd9;border-radius:20px;padding:3px 14px;display:inline-block;margin-top:6px;font-size:.82rem}
+#mod{display:none;position:fixed;inset:0;background:#000a;z-index:20;align-items:center;justify-content:center;padding:14px}
+#mod .card{max-width:560px;max-height:90vh;overflow:auto;width:100%}
+.lb{width:100%;border-collapse:collapse}.lb td{padding:6px;border-bottom:1px solid #b98a4366}
+.rc{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #b98a43}
+</style></head><body><div id="app">
+<h1>🏴‍☠️ Berburu <span>Harta Karun</span> Matriks</h1>
+<div id="sub">PETUALANGAN OPERASI MATRIKS · PULAU ALJABAR · FASE F</div><div id="play" style="display:none"><div class="hud"><div id="pos"></div><div id="lives"></div><div id="score"></div></div>
+<svg id="map" viewBox="0 0 600 110"><path d="M40 70 Q130 20 220 60 T380 55 T560 65" stroke="#ffd166" stroke-width="3" fill="none" stroke-dasharray="7 7"/><g id="nodes"></g><text id="ship" style="transform:translate(10px,40px)">⛵</text></svg></div>
+<div class="card" id="main"></div></div>
+<div id="mod"><div class="card" id="mc"></div></div><div class="deco cloud">☁️</div><div class="deco cloud" style="top:10%;animation-delay:-35s;font-size:48px">☁️</div><div class="deco far">⛵</div><div class="deco" style="right:2%;top:3%;font-size:56px">☀️</div><div class="deco" style="left:1%;bottom:14%;font-size:120px">🌴</div><div class="deco" style="right:1%;bottom:14%;font-size:120px;transform:scaleX(-1)">🌴</div><div class="deco" style="left:13%;bottom:6%;font-size:50px">⛱️</div><div class="deco" style="right:16%;bottom:5%;font-size:34px">🐚</div><div class="deco crab">🦀</div><div class="wave"></div>
+<script>
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,rm=(a,b)=>[[R(a,b),R(a,b)],[R(a,b),R(a,b)]];
+const add=(A,B,s)=>A.map((r,i)=>r.map((x,j)=>x+s*B[i][j])),mul=(A,B)=>A.map((r,i)=>B[0].map((_,j)=>r[0]*B[0][j]+r[1]*B[1][j])),det=M=>M[0][0]*M[1][1]-M[0][1]*M[1][0];
+const $=i=>document.getElementById(i),mx=a=>'<div class="m">'+a.flat().map(x=>'<span>'+x+'</span>').join('')+'</div>',fm=a=>'['+a.map(r=>'['+r.join(', ')+']').join(', ')+']';
+const num=s=>{s=String(s).trim().replace(',','.').replace('−','-');if(!s)return NaN;if(s.includes('/')){const[a,b]=s.split('/');return a/b}return Number(s)};
+const DF=[{n:'Mudah',e:'🌴',d:'Angka kecil, tanpa pecahan',lo:1,hi:6,cl:0,ch:2,pl:0,ph:3,k:1,m:1},{n:'Sedang',e:'⚓',d:'Ada bilangan negatif',lo:-4,hi:8,cl:-3,ch:5,pl:-3,ph:4,k:1,m:1.5},{n:'Sulit',e:'🌋',d:'Negatif + invers berpecahan',lo:-6,hi:9,cl:-5,ch:6,pl:-4,ph:5,k:2,m:2}];
+const T=[
+{t:'Penjumlahan & Pengurangan',h:'<p>Syarat: <b>ordo harus sama</b>. Jumlahkan/kurangkan elemen yang <b>seletak</b>.</p><div class="mats">'+mx([[1,2],[3,4]])+'<b>+</b>'+mx([[5,6],[7,8]])+'<b>=</b>'+mx([[6,8],[10,12]])+'</div>'},
+{t:'Perkalian Matriks',h:'<p>Elemen baris-<i>i</i> kolom-<i>j</i> = <b>baris ke-i</b> kiri dikali <b>kolom ke-j</b> kanan, lalu dijumlah. Urutan penting: AB ≠ BA.</p><div class="mats">'+mx([[1,2],[3,4]])+'<b>×</b>'+mx([[0,1],[1,0]])+'<b>=</b>'+mx([[2,1],[4,3]])+'</div><p>Contoh elemen pertama: 1·0 + 2·1 = 2.</p>'},
+{t:'Determinan 2×2',h:'<p>Untuk <b>[[a, b], [c, d]]</b>, determinan = <b>ad − bc</b> (diagonal utama dikurangi diagonal samping).</p><div class="mats">'+mx([[3,2],[1,4]])+'<b>→ 3·4 − 2·1 = 10</b></div>'},
+{t:'Invers 2×2',h:'<p>Jika det ≠ 0: <b>A⁻¹ = (1/det) × [[d, −b], [−c, a]]</b>. Tukar a dan d, ubah tanda b dan c.</p><div class="mats">'+mx([[2,1],[1,1]])+'<b>→ det = 1 →</b>'+mx([[1,-1],[-1,2]])+'</div>'}];
+function gen(d){
+ const A=rm(d.lo,d.hi),B=rm(d.lo,d.hi),C=rm(d.cl,d.ch),P=rm(d.pl,d.ph),Q=rm(d.pl,d.ph);let M;do{M=rm(d.lo,d.hi)}while(d.lo>0?det(M)<2:Math.abs(det(M))<3);
+ const k=d.k,b=R(1,k==1?2:3),c=R(1,k==1?2:3),n=k+b*c,ds=[1,2,3,4,5,6,7,8,9,10,11,12,13,14].filter(x=>n%x==0),a=ds[R(0,ds.length-1)],e=n/a,N=[[a,b],[c,e]],s=add(A,B,1),r1=add(s,C,-1),pq=mul(P,Q),ni=[[e/k,-b/k],[-c/k,a/k]];
+ return[
+ {t:0,n:'Pintu Gerbang Pulau',ic:'🚪',cap:'Arrr! Gerbang ini hanya terbuka bagi yang bisa menjumlah dan mengurang matriks!',mats:{A,B,C},q:'Hitung A + B − C',type:'m',ans:r1,
+  hints:['Operasi dilakukan pada elemen yang seletak.','Baris 1 kolom 1: '+A[0][0]+' + ('+B[0][0]+') − ('+C[0][0]+') = '+r1[0][0]+'. Lanjutkan 3 elemen lain.'],
+  sol:'A + B = '+fm(s)+'. Lalu dikurangi C = '+fm(r1)},
+ {t:1,n:'Jembatan Rahasia',ic:'🌉',cap:'Jembatan tali muncul jika kamu mengalikan dua papan sandi. Ingat: P × Q ≠ Q × P!',mats:{P,Q},q:'Hitung P × Q',type:'m',ans:pq,
+  hints:['Baris matriks P dikali kolom matriks Q, lalu dijumlah.','Baris 1 kolom 1: ('+P[0][0]+')('+Q[0][0]+') + ('+P[0][1]+')('+Q[1][0]+') = '+pq[0][0]+'.'],
+  sol:'Baris 1 kolom 1 = ('+P[0][0]+')('+Q[0][0]+') + ('+P[0][1]+')('+Q[1][0]+') = '+pq[0][0]+'. Hasil lengkap: '+fm(pq)},
+ {t:2,n:'Kunci Kotak Misteri',ic:'🔐',cap:'Gembok angka ini dibuka dengan determinan matriks M. Hitung dengan teliti, Matey!',mats:{M},q:'Tentukan det(M)',type:'n',ans:det(M),
+  hints:['det = ad − bc.','ad = '+M[0][0]*M[1][1]+', bc = '+M[0][1]*M[1][0]+'. Kurangkan keduanya.'],
+  sol:'det(M) = ad − bc = '+M[0][0]*M[1][1]+' − ('+M[0][1]*M[1][0]+') = '+det(M)},
+ {t:3,n:'Peti Harta Karun Utama',ic:'💎',cap:'Inilah peti terakhirku! Kuncinya invers matriks N. Pecahan boleh ditulis 1/2 atau 0,5.',mats:{N},q:'Tentukan N⁻¹',type:'m',ans:ni,
+  hints:['N⁻¹ = (1/det) × [[d, −b], [−c, a]]. Hitung det(N) dulu.','det(N) = '+a+'·'+e+' − '+b+'·'+c+' = '+k+'. Tukar a dan d, ubah tanda b dan c, lalu bagi dengan '+k+'.'],
+  sol:'det(N) = '+a+'·'+e+' − '+b+'·'+c+' = '+k+'. N⁻¹ = (1/'+k+') × '+fm([[e,-b],[-c,a]])+' = '+fm(ni)}];}
+let S={name:'',df:0,snd:1,mus:1},G={},M={on:0};
+function snd(f,d,t){if(!S.snd)return;try{const c=snd.c=snd.c||new AudioContext(),o=c.createOscillator(),g=c.createGain();o.type=t||'triangle';o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);o.start();o.stop(c.currentTime+d)}catch(e){}}
+const win=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,.25),i*110));
+const fq=n=>220*2**(n/12),ML=[0,3,7,12,7,3,-2,2,5,10,5,2,-4,0,3,8,3,0,-5,-1,2,7,2,-1],BS=[0,-2,-4,-5];
+function tone(f,t,d,ty,v){const c=snd.c,o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}
+function sched(){const c=snd.c;if(!c||!M.on)return;if(M.t<c.currentTime)M.t=c.currentTime+.1;while(M.t<c.currentTime+.6){if(M.tr!=1){hs();continue}const i=M.i%24,p=i%6;tone(fq(ML[i]+12),M.t,.25,'triangle',.045);if(p==0||p==3)tone(fq(BS[Math.floor(i/6)]-12),M.t,.4,'sine',.09);M.t+=.22;M.i++}}
+function startM(){if(M.on||!S.mus)return;try{const c=snd.c=snd.c||new AudioContext();if(c.state=='suspended')c.resume();M.on=1;M.i=0;M.t=c.currentTime+.1;M.id=setInterval(sched,200)}catch(e){}}
+function stopM(){M.on=0;clearInterval(M.id)}
+function mus(x){S.mus=x;x?startM():stopM();home()}
+document.addEventListener('click',startM);
+document.querySelector('h1').id='ttl';
+function fit(){$('app').style.transform='scale('+Math.min(innerWidth/960,innerHeight/540)+')'}addEventListener('resize',fit);fit();
+function home2(){go(`<div class="sp"><div><div class="sign">Pecahkan sandi matriks, taklukkan 4 pos penjaga, dan temukan peti harta Kapten Matrix! 🗝️</div><button class="bigbtn" onclick="setup()">⚓ MULAI BERLAYAR</button><div class="g2"><button class="alt" onclick="materi(0)">📖 Materi</button><button class="alt" onclick="how()">❓ Cara Main</button><button class="alt" style="grid-column:span 2" onclick="board()">🏆 Papan Peringkat</button></div><div class="tg"><button class="alt" onclick="S.snd=!S.snd;home()">${S.snd?'🔊':'🔇'} Efek</button><button class="alt" onclick="mus(!S.mus)">${S.mus?'🎵':'🔕'} Musik</button></div></div>
+<svg class="scene" viewBox="0 0 400 270"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fd0ff"/><stop offset="1" stop-color="#dff6ff"/></linearGradient><linearGradient id="se" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27bfd3"/><stop offset="1" stop-color="#0e6f9c"/></linearGradient><radialGradient id="gl"><stop offset="0" stop-color="#fff3a0"/><stop offset="1" stop-color="#fff3a0" stop-opacity="0"/></radialGradient></defs><rect width="400" height="270" fill="url(#sk)"/><circle cx="338" cy="48" r="28" fill="#ffe066"/><rect y="130" width="400" height="140" fill="url(#se)"/><path d="M0 150Q50 140 100 150T200 150T300 150T400 150V168H0Z" fill="#fff" opacity=".25"/><ellipse cx="200" cy="218" rx="160" ry="44" fill="#f1d391"/><ellipse cx="200" cy="208" rx="118" ry="30" fill="#f8e2ad"/><circle cx="200" cy="195" r="62" fill="url(#gl)"/><g class="fl"><g transform="translate(168 172)"><rect x="0" y="16" width="64" height="34" rx="4" fill="#8b5a2b" stroke="#4a2c12" stroke-width="3"/><path d="M0 20Q32 -8 64 20Z" fill="#a9743c" stroke="#4a2c12" stroke-width="3"/><rect x="28" y="16" width="8" height="34" fill="#ffd166"/><rect x="26" y="26" width="12" height="12" rx="2" fill="#ffd166" stroke="#4a2c12" stroke-width="2"/></g></g><text class="tw" x="150" y="190" font-size="22">✨</text><text class="tw" x="240" y="178" font-size="26" style="animation-delay:.7s">✨</text><text x="70" y="228" font-size="72" text-anchor="middle">🌴</text><text x="335" y="228" font-size="72" text-anchor="middle" transform="translate(670 0) scale(-1 1)">🌴</text><text x="108" y="184" font-size="26" text-anchor="middle">🦜</text><text x="135" y="256" font-size="24" text-anchor="middle">🦀</text><text class="fl" x="298" y="152" font-size="44" text-anchor="middle">⛵</text><text x="70" y="58" font-size="42" text-anchor="middle">☁️</text><text x="205" y="40" font-size="30" text-anchor="middle">☁️</text></svg></div>`);$('main').classList.add('splash')}
+function home3(){home2();document.querySelector('.sign').outerHTML='<div class="logo"><div class="rib">⚓ GAME EDUKATIF MATEMATIKA · FASE F ⚓</div><div class="l1">BERBURU HARTA KARUN</div><div class="l2"><i>[</i>MATRIKS<i>]</i></div><div class="l3">Misteri Sandi Kapten Matrix di Pulau Aljabar</div></div>';document.querySelector('.scene').insertAdjacentHTML('beforeend','<path d="M298 160Q246 196 264 236" stroke="#c0392b" stroke-width="3" fill="none" stroke-dasharray="6 5"/><text x="264" y="256" font-size="30" fill="#c0392b" font-weight="900" text-anchor="middle">X</text>')}
+const HM=[7,10,12,null,10,7,3,null,12,10,7,null,3,7,10,null,8,12,15,null,12,8,5,null,10,14,10,null,7,10,5,null],HR=[3,0,8,10],CH=[[3,7,10],[0,3,7],[8,12,15],[10,14,17]];
+function hat(t,v){const c=snd.c;if(!M.nb){const b=c.createBuffer(1,c.sampleRate*.06,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;M.nb=b}const s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();f.type='highpass';f.frequency.value=6000;s.buffer=M.nb;s.connect(f);f.connect(g);g.connect(c.destination);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);s.start(t)}
+function kick(t){const c=snd.c,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.start(t);o.stop(t+.2)}
+function hs(){const i=M.i%32,b=i>>3,p=i&7,n=HM[i],t=M.t;if(n!=null){tone(fq(n+12),t,.4,'triangle',.07);tone(fq(n+24),t,.15,'sine',.02)}if(p==0||p==3||p==6)tone(fq(HR[b]+(p==3?7:0)-12),t,.35,'sine',.12);if(p==2||p==6)CH[b].forEach(k=>tone(fq(k),t,.12,'triangle',.03));if(p==0||p==4)kick(t);hat(t,p%2?.025:.04);M.t+=.2;M.i++}
+function setTrack(x){if(M.tr!=x){M.tr=x;M.i=0}}
+let LF=null;document.addEventListener('focusin',e=>{if(e.target.tagName=='INPUT')LF=e.target});
+function sg(){const i=LF&&document.body.contains(LF)?LF:$('i0');i.value=i.value.startsWith('-')?i.value.slice(1):'-'+i.value;i.focus()}
+function boom(){const e=['🪙','💎','⭐','🎉','🏴‍☠️'];for(let i=0;i<36;i++){const s=document.createElement('span');s.className='cf';s.textContent=e[i%5];s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),3800)}}
+const go=h=>{$('main').innerHTML=h;$('main').classList.remove('shake','splash');$('ttl').className=''},show=o=>$('play').style.display=o?'flex':'none';
+const LB={get(){try{return JSON.parse(localStorage.getItem('bhkm')||'[]')}catch(e){return[]}},add(x){try{const l=LB.get();l.push(x);l.sort((a,b)=>b.s-a.s);localStorage.setItem('bhkm',JSON.stringify(l.slice(0,8)))}catch(e){}}};
+function home(){show(0);setTimeout(()=>$('ttl').className='hero',0);setTrack(0);return home3();go('<div class="big float">🏝️</div><h2 style="text-align:center">Pulau Aljabar</h2><p style="text-align:center">Pecahkan sandi matriks, kalahkan 4 pos penjaga, dan temukan harta karun Kapten Matrix!</p><div class="menu"><button onclick="setup()">⚓ Mulai Berlayar</button><button class="alt" onclick="materi(0)">📖 Pustaka Materi</button><button class="alt" onclick="how()">❓ Cara Bermain</button><button class="alt" onclick="board()">🏆 Papan Peringkat</button><button class="alt" onclick="S.snd=!S.snd;home()">'+(S.snd?'🔊 Efek: Hidup':'🔇 Efek: Mati')+'</button><button class="alt" onclick="mus(!S.mus)">'+(S.mus?'🎵 Musik: Hidup':'🎵 Musik: Mati')+'</button></div>')}
+function how(){go('<h2>❓ Cara Bermain</h2><ol><li>Pilih tingkat kesulitan dan tulis namamu.</li><li>Selesaikan <b>4 pos</b> secara berurutan: jumlah/kurang, kali, determinan, invers.</li><li>Isi kolom jawaban (boleh pecahan <b>1/2</b>), lalu tekan <b>Buka!</b> atau Enter.</li><li>Kamu punya <b>3 ❤️</b>. Salah = nyawa berkurang dan −10 poin.</li><li><b>💡 Petunjuk</b> (maks. 2) mengurangi 15 poin. <b>📖 Catatan</b> gratis!</li><li>Tanpa salah dan tanpa petunjuk = <b>bonus +10</b>.</li><li>Di akhir, lihat pembahasan dan dapatkan sertifikat <b>Master Matriks</b>.</li></ol><div class="row"><button onclick="home()">⬅️ Kembali</button></div>')}
+function materi(i){go('<h2>📖 Pustaka Materi</h2><div class="row">'+T.map((x,j)=>'<button class="'+(j==i?'':'alt')+'" onclick="materi('+j+')">'+(j+1)+'</button>').join('')+'</div><h3>'+T[i].t+'</h3>'+T[i].h+'<div class="row"><button onclick="home()">⬅️ Menu</button></div>')}
+function board(){const l=LB.get();go('<h2>🏆 Papan Peringkat</h2><p><small>Tersimpan di perangkat ini.</small></p>'+(l.length?'<table class="lb">'+l.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+x.n+'</td><td>'+x.d+'</td><td><b>'+x.s+'</b></td></tr>').join('')+'</table>':'<p>Belum ada data. Jadilah yang pertama!</p>')+'<div class="row"><button onclick="home()">⬅️ Menu</button></div>')}
+function setup(){go('<h2>🧭 Persiapan Berlayar</h2><p>Nama petualang:</p><input id="nm" value="'+S.name+'" placeholder="Tulis namamu" maxlength="24"><p>Tingkat kesulitan:</p><div class="menu">'+DF.map((d,i)=>'<button class="'+(i==S.df?'sel':'alt')+'" onclick="S.name=$(\'nm\').value;S.df=\''+i+'\'*1;setup()">'+d.e+' '+d.n+' <small>— '+d.d+' (×'+d.m+')</small></button>').join('')+'</div><div class="row"><button onclick="S.name=$(\'nm\').value.trim()||\'Petualang\';begin()">▶️ Mulai!</button><button class="alt" onclick="home()">⬅️</button></div>')}
+function begin(){setTrack(1);G={Lv:gen(DF[S.df]),lv:0,lives:3,score:0,log:[]};show(1);hud();
+ go('<h2>📜 Surat Wasiat Kapten Matrix</h2><div class="cap"><b>🦜</b><span>“Wahai '+S.name.replace(/</g,'&lt;')+', hartaku tersembunyi di Pulau Aljabar. Empat pos dijaga sandi matriks. Pecahkan semuanya, dan peti emasku jadi milikmu!”</span></div><div class="row"><button onclick="intro()">⚓ Berlayar!</button></div>')}
+function hud(){const X=[70,220,380,530],g=G;$('pos').textContent='📍 Pos '+Math.min(g.lv+1,4)+'/4';$('lives').textContent='❤️'.repeat(g.lives)+'🖤'.repeat(3-g.lives);$('score').textContent='⭐ '+g.score;
+ $('nodes').innerHTML=X.map((x,i)=>'<g class="'+(i==g.lv?'pulse':'')+'" style="transform-origin:'+x+'px 60px"><circle cx="'+x+'" cy="'+(i%2?58:56)+'" r="24" fill="'+(i<g.lv?'#2a9d8f':i==g.lv?'#ffb703':'#456')+'" stroke="#fff6" stroke-width="2"/><text x="'+x+'" y="'+(i%2?66:64)+'" text-anchor="middle" font-size="22">'+(i<g.lv?'✅':g.Lv[i].ic)+'</text></g>').join('');
+ $('ship').style.transform='translate('+(X[Math.min(g.lv,3)]-15)+'px,34px)'}
+function note(){$('mc').innerHTML='<h3>📖 '+T[G.Lv[G.lv].t].t+'</h3>'+T[G.Lv[G.lv].t].h+'<div class="row"><button onclick="$(\'mod\').style.display=\'none\'">Tutup</button></div>';$('mod').style.display='flex'}
+function intro(){const s=G.Lv[G.lv];G.pen=0;G.hu=0;hud();
+ let h='<h2>'+s.ic+' Pos '+(G.lv+1)+': '+s.n+'</h2><div class="cap"><b>🧔</b><span>'+s.cap+'</span></div><div class="mats">'+Object.keys(s.mats).map(k=>'<span><b>'+k+' =</b></span>'+mx(s.mats[k])).join('')+'</div><div class="q">'+s.q+'</div><div class="row">';
+ h+=s.type=='m'?'<div class="grid">'+[0,1,2,3].map(i=>'<input id="i'+i+'" inputmode="text" autocomplete="off" placeholder="?">').join('')+'</div>':'<input class="one" id="i0" inputmode="text" autocomplete="off" placeholder="?">';
+ h+='</div><div class="row"><button onclick="check()">🔓 Buka!</button><button class="alt" onclick="sg()">± Tanda</button><button class="alt" onclick="hint()">💡 Petunjuk (−15)</button><button class="alt" onclick="note()">📖 Catatan</button><button class="alt" onclick="home()">🏠</button></div><div id="msg"></div><div id="hb"></div>';
+ go(h);document.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key=='Enter')check()});$('i0').focus()}
+function check(){const g=G,s=g.Lv[g.lv],n=s.type=='m'?4:1,v=[];for(let i=0;i<n;i++)v.push(num($('i'+i).value));
+ if(v.some(isNaN)){$('msg').textContent='⚠️ Isi semua kolom dengan angka dulu ya.';return}
+ const k=s.type=='m'?s.ans.flat():[s.ans];
+ if(v.every((x,i)=>Math.abs(x-k[i])<1e-6)){const p=g.pen+g.hu==0,pt=Math.round((Math.max(20,100-g.pen*10-g.hu*15)+(p?10:0))*DF[S.df].m);g.score+=pt;g.log.push({pen:g.pen,hu:g.hu,pt});g.lv++;hud();win();boom();
+  go('<div class="big pop">'+s.ic+'✅</div><h2 style="text-align:center">Pos terbuka! +'+pt+' poin'+(p?' ✨':'')+'</h2><div class="hint">📝 <b>Pembahasan:</b> '+s.sol+'</div><div class="row"><button onclick="'+(g.lv<4?'intro()':'finish()')+'">'+(g.lv<4?'Lanjut berlayar ➡️':'Buka peti! 🏆')+'</button></div>')}
+ else{g.pen++;g.lives--;snd(150,.4,'sawtooth');hud();const m=$('main');void m.offsetWidth;m.classList.add('shake');
+  if(g.lives<=0){g.score=Math.max(0,g.score-20);g.lives=3;hud();go('<div class="big">🌊🚢</div><h2 style="text-align:center">Kapalmu karam!</h2><p style="text-align:center">Nyawa habis (−20 poin). Baca catatan, lalu coba lagi.</p><div class="row"><button onclick="intro()">Coba lagi 🔁</button></div>');return}
+  $('msg').textContent='❌ Belum tepat. Sisa nyawa: '+g.lives}}
+function hint(){if(G.hu>=2)return;$('hb').innerHTML+='<div class="hint">💡 '+G.Lv[G.lv].hints[G.hu]+'</div>';G.hu++;snd(700,.15)}
+function finish(){setTrack(0);const m=DF[S.df].m,p=G.score/(440*m),r=p>=.86?['🥇','Emas']:p>=.68?['🥈','Perak']:['🥉','Perunggu'],n=S.name.replace(/</g,'&lt;');win();boom();show(0);
+ LB.add({n:S.name,s:G.score,d:DF[S.df].n});
+ go('<div class="big pop">🏆💰</div><h2 style="text-align:center">Harta Karun Ditemukan!</h2><div class="cert"><div style="font-size:3rem">'+r[0]+'</div><h3>Sertifikat “Master Matriks” — '+r[1]+'</h3><p>diberikan kepada</p><h2>'+n+'</h2><p>yang menaklukkan 4 pos Pulau Aljabar<br>tingkat <b>'+DF[S.df].n+'</b> dengan skor <b>'+G.score+'</b>.</p><small>'+new Date().toLocaleDateString('id-ID')+' · Kapten Matrix</small></div><p style="text-align:center"><small>Screenshot sertifikat ini dan kirim ke gurumu!</small></p><h3>📊 Rekap</h3>'+G.log.map((l,i)=>'<div class="rc"><span>'+G.Lv[i].ic+' '+G.Lv[i].n+'</span><span>❌'+l.pen+' 💡'+l.hu+' → <b>'+l.pt+'</b></span></div>').join('')+'<div class="row"><button onclick="setup()">🔁 Main lagi</button><button class="alt" onclick="board()">🏆 Peringkat</button><button class="alt" onclick="home()">🏠 Menu</button></div>')}
+home();
+</script></body></html>
